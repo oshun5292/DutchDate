@@ -1,0 +1,251 @@
+:root {
+  --bg-cream: #FAF6F0;
+  --surface: #FFFFFF;
+  --surface-soft: #F7F1E8;
+  --border-warm: #EFE6DB;
+  --ink: #2B2523;
+  --ink-muted: #786B65;
+  --coral: #E07A5F;
+  --coral-deep: #C9654B;
+  --coral-soft: #FDF0EC;
+  --sage: #3D7A6E;
+  --sage-deep: #2E6258;
+  --sage-soft: #ECF5F2;
+  --shadow-card: 0 12px 32px -18px rgba(68, 48, 36, 0.14), 0 2px 10px -4px rgba(68, 48, 36, 0.04);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+body {
+  background-color: var(--bg-cream);
+  background-image:
+    radial-gradient(circle at 12% 0%, rgba(224, 122, 95, 0.08) 0%, transparent 42%),
+    radial-gradient(circle at 88% 8%, rgba(61, 122, 110, 0.08) 0%, transparent 40%);
+  color: var(--ink);
+  font-family: 'Plus Jakarta Sans', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+  padding-bottom: calc(2.5rem + env(safe-area-inset-bottom));
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.card-warm {
+  background-color: var(--surface);
+  border: 1px solid var(--border-warm);
+  box-shadow: var(--shadow-card);
+}
+
+/* Prevent iOS Safari auto-zoom on form focus without overriding Tailwind text-* utilities */
+:where(input, select, textarea) {
+  font-size: 16px;
+}
+
+/* Custom number input cleanup */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Subtle pop animation when settlement amount updates */
+.amount-pop {
+  animation: amountPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Instant GPU-composited payer segmented toggle */
+.payer-toggle {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: 9999px;
+  background-color: #F3ECE2;
+}
+
+.payer-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 9999px;
+  background-color: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(43, 37, 35, 0.12);
+  transform: translateX(0);
+  transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.payer-toggle[data-active="B"] .payer-thumb {
+  transform: translateX(100%);
+}
+
+.payer-btn {
+  position: relative;
+  z-index: 1;
+  color: var(--ink-muted);
+  transition: color 130ms ease;
+}
+
+.payer-btn:hover {
+  color: var(--ink);
+}
+
+.payer-toggle[data-active="A"] .payer-btn[data-payer="A"] {
+  color: var(--coral-deep);
+}
+
+.payer-toggle[data-active="B"] .payer-btn[data-payer="B"] {
+  color: var(--sage-deep);
+}
+
+/* Zero-reparse target pills */
+.target-btn {
+  background-color: #F3ECE2;
+  color: var(--ink-muted);
+  transition: background-color 130ms ease, color 130ms ease;
+}
+
+.target-btn:hover {
+  color: var(--ink);
+  background-color: #EAE0D3;
+}
+
+.target-btn[data-active="true"] {
+  color: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(43, 37, 35, 0.14);
+}
+
+.target-btn[data-target="both"][data-active="true"] {
+  background-color: var(--ink);
+}
+
+.target-btn[data-target="B"][data-active="true"] {
+  background-color: var(--sage);
+}
+
+.target-btn[data-target="A"][data-active="true"] {
+  background-color: var(--coral);
+}
+
+/* History modal tabs & expandable details */
+.history-tab {
+  color: var(--ink-muted);
+  transition: background-color 130ms ease, color 130ms ease;
+}
+
+.history-tab[data-active="true"] {
+  background-color: #FFFFFF;
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(43, 37, 35, 0.1);
+}
+
+details.past-settlement-item > summary {
+  list-style: none;
+}
+
+details.past-settlement-item > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.past-settlement-item[open] .past-chevron {
+  transform: rotate(180deg);
+}
+
+.past-chevron {
+  transition: transform 160ms ease;
+}
+
+@keyframes amountPop {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  60% {
+    transform: scale(1.03);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Bottom-sheet & modal transitions */
+.modal-backdrop {
+  animation: fadeIn 0.2s ease-out;
+}
+
+.modal-sheet {
+  animation: sheetSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Toast notifications */
+.toast-item {
+  animation: toastIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .amount-pop,
+  .payer-thumb,
+  .payer-btn,
+  .target-btn,
+  .history-tab,
+  .past-chevron,
+  .modal-backdrop,
+  .modal-sheet,
+  .toast-item {
+    animation: none;
+    transition: none;
+  }
+}
