@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>DutchDate | カップル専用 割り勘・精算アプリ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF6F0',
+            surface: '#FFFFFF',
+            warmBorder: '#EFE6DB',
+            ink: '#2B2523',
+            mutedInk: '#786B65',
+            coral: {
+              DEFAULT: '#E07A5F',
+              deep: '#C9654B',
+              soft: '#FDF0EC'
+            },
+            sage: {
+              DEFAULT: '#3D7A6E',
+              deep: '#2E6258',
+              soft: '#ECF5F2'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans JP"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body class="min-h-dvh antialiased selection:bg-coral/20">
+
+  <!-- Sticky Compact Header -->
+  <header class="sticky top-0 z-30 bg-cream/90 backdrop-blur-md border-b border-warmBorder/80">
+    <div class="max-w-md mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-coral to-sage flex items-center justify-center text-white shadow-sm shrink-0" aria-hidden="true">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21s-7-4.35-9.33-8.36C.7 9.25 2.4 4.8 6.5 4.2 8.85 3.86 11 5.1 12 6.8c1-1.7 3.15-2.94 5.5-2.6 4.1.6 5.8 5.05 3.83 8.44C19 16.65 12 21 12 21z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base font-extrabold tracking-tight text-ink leading-tight">DutchDate</h1>
+          <p id="headerMembersPreview" class="text-[11px] font-medium text-mutedInk truncate">自分 &amp; パートナー</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          id="openMembersBtn"
+          type="button"
+          class="min-h-[44px] px-3 py-2 rounded-full bg-white border border-warmBorder text-xs font-semibold text-ink hover:bg-[#F7F1E8] active:scale-[0.98] transition flex items-center gap-1.5 shadow-sm"
+          aria-label="メンバー設定を開く"
+        >
+          <svg class="w-4 h-4 text-coral" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span>メンバー</span>
+        </button>
+
+        <button
+          id="openShareBtn"
+          type="button"
+          class="min-h-[44px] px-3 py-2 rounded-full bg-white border border-warmBorder text-xs font-semibold text-ink hover:bg-[#F7F1E8] active:scale-[0.98] transition flex items-center gap-1.5 shadow-sm"
+          aria-label="データ共有と読み込みを開く"
+        >
+          <svg class="w-4 h-4 text-sage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"/>
+            <circle cx="6" cy="12" r="3"/>
+            <circle cx="18" cy="19" r="3"/>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+          </svg>
+          <span>共有</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-md mx-auto px-4 pt-3 space-y-4">
+
+    <!-- URL Import Banner (hidden by default) -->
+    <section
+      id="urlImportBanner"
+      class="hidden rounded-2xl bg-[#FEF4E4] border border-[#F5D6A7] p-3.5 shadow-sm"
+      aria-live="polite"
+    >
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <p class="text-xs font-bold text-[#9A5B13]">共有リンクのデータが見つかりました</p>
+          <p id="urlImportMeta" class="text-xs text-[#7E4D14] mt-0.5 leading-relaxed"></p>
+        </div>
+        <button
+          id="dismissUrlImportBtn"
+          type="button"
+          class="min-w-[36px] min-h-[36px] rounded-full text-[#9A5B13] hover:bg-[#F9E7C8] flex items-center justify-center shrink-0"
+          aria-label="バナーを閉じる"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 mt-3">
+        <button
+          id="urlMergeBtn"
+          type="button"
+          class="min-h-[44px] rounded-xl bg-white border border-[#E8C58E] text-xs font-bold text-[#7E4D14] hover:bg-[#FFF9F0] active:scale-[0.98] transition"
+        >
+          マージ追加
+        </button>
+        <button
+          id="urlOverwriteBtn"
+          type="button"
+          class="min-h-[44px] rounded-xl bg-[#9A5B13] text-xs font-bold text-white hover:bg-[#824B0D] active:scale-[0.98] transition"
+        >
+          上書き読み込み
+        </button>
+      </div>
+    </section>
+
+    <!-- 1. Top Settlement Summary Card -->
+    <section
+      id="summarySection"
+      class="card-warm rounded-3xl p-5 relative overflow-hidden"
+      aria-labelledby="summaryHeading"
+    >
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h2 id="summaryHeading" class="text-xs font-bold tracking-wider uppercase text-mutedInk">現在の精算サマリー</h2>
+        <span
+          id="summaryStatusBadge"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-sage-soft text-sage-deep"
+        >
+          精算完了
+        </span>
+      </div>
+
+      <!-- Hero Transfer Display -->
+      <div id="summaryHeroBox" class="rounded-2xl bg-[#FAF6F0] border border-warmBorder p-4 text-center">
+        <div id="summaryDirectionRow" class="hidden items-center justify-center gap-2 flex-wrap mb-1.5">
+          <span id="summaryDebtorPill" class="px-3 py-1 rounded-full text-xs font-bold"></span>
+          <span class="text-mutedInk text-sm font-bold flex items-center gap-1" aria-label="から">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"/>
+              <polyline points="12 5 19 12 12 19"/>
+            </svg>
+          </span>
+          <span id="summaryCreditorPill" class="px-3 py-1 rounded-full text-xs font-bold"></span>
+        </div>
+
+        <p id="summaryAmountDisplay" class="text-4xl font-extrabold tracking-tight text-ink tabular-nums leading-tight">
+          ¥0
+        </p>
+        <p id="summarySubtitle" class="text-xs font-medium text-mutedInk mt-1.5">
+          いま精算が必要な金額はありません
+        </p>
+      </div>
+
+      <!-- 3 Compact Stat Tiles -->
+      <div class="grid grid-cols-3 gap-2 mt-3">
+        <div class="rounded-2xl bg-[#FAF6F0] border border-warmBorder/80 p-2.5 text-center">
+          <p class="text-[11px] font-medium text-mutedInk truncate">累計支出</p>
+          <p id="statTotalSpent" class="text-sm font-bold text-ink tabular-nums mt-0.5">¥0</p>
+        </div>
+        <div class="rounded-2xl bg-coral-soft/70 border border-coral/20 p-2.5 text-center">
+          <p id="statPaidLabelA" class="text-[11px] font-medium text-coral-deep truncate">自分 立替</p>
+          <p id="statPaidA" class="text-sm font-bold text-ink tabular-nums mt-0.5">¥0</p>
+        </div>
+        <div class="rounded-2xl bg-sage-soft/70 border border-sage/20 p-2.5 text-center">
+          <p id="statPaidLabelB" class="text-[11px] font-medium text-sage-deep truncate">パートナー 立替</p>
+          <p id="statPaidB" class="text-sm font-bold text-ink tabular-nums mt-0.5">¥0</p>
+        </div>
+      </div>
+
+      <!-- Optional Record Settlement Action -->
+      <button
+        id="recordSettlementBtn"
+        type="button"
+        class="hidden w-full mt-3 min-h-[44px] px-4 py-2.5 rounded-2xl bg-ink text-white text-xs font-bold hover:bg-[#3F3734] active:scale-[0.99] transition flex items-center justify-center gap-1.5"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <span>この金額で精算済みを記録する</span>
+      </button>
+    </section>
+
+    <!-- 2. Expense Entry / Edit Form Card -->
+    <section
+      id="expenseFormCard"
+      class="card-warm rounded-3xl p-5 transition-all"
+      aria-labelledby="formHeading"
+    >
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2">
+          <h2 id="formHeading" class="text-base font-extrabold text-ink">支払いを登録</h2>
+          <span
+            id="editingBadge"
+            class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-coral-soft text-coral-deep"
+          >
+            編集中
+          </span>
+        </div>
+        <button
+          id="cancelEditBtn"
+          type="button"
+          class="hidden min-h-[36px] px-3 py-1 rounded-full text-xs font-semibold text-mutedInk bg-[#F7F1E8] hover:bg-[#EFE6DB] transition"
+        >
+          キャンセル
+        </button>
+      </div>
+
+      <form id="expenseForm" class="space-y-4" novalidate>
+        <!-- Date & Amount -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="expenseDate" class="block text-xs font-semibold text-mutedInk mb-1.5">日付</label>
+            <input
+              id="expenseDate"
+              name="date"
+              type="date"
+              required
+              class="w-full min-h-[46px] px-3 rounded-2xl bg-[#FAF6F0] border border-warmBorder text-ink font-medium tabular-nums focus:outline-none focus:border-coral focus:bg-white transition"
+            >
+          </div>
+          <div>
+            <label for="expenseAmount" class="block text-xs font-semibold text-mutedInk mb-1.5">金額 (円)</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-mutedInk font-bold text-sm pointer-events-none">¥</span>
+              <input
+                id="expenseAmount"
+                name="amount"
+                type="number"
+                inputmode="numeric"
+                min="1"
+                step="1"
+                placeholder="3000"
+                required
+                class="w-full min-h-[46px] pl-8 pr-3 rounded-2xl bg-[#FAF6F0] border border-warmBorder text-ink font-bold tabular-nums focus:outline-none focus:border-coral focus:bg-white transition"
+              >
+            </div>
+          </div>
+        </div>
+
+        <!-- Title & Quick Suggestion Chips -->
+        <div>
+          <label for="expenseTitle" class="block text-xs font-semibold text-mutedInk mb-1.5">項目名</label>
+          <input
+            id="expenseTitle"
+            name="title"
+            type="text"
+            maxlength="60"
+            placeholder="例：カフェ、スーパー、旅行代"
+            required
+            class="w-full min-h-[46px] px-3.5 rounded-2xl bg-[#FAF6F0] border border-warmBorder text-ink font-medium focus:outline-none focus:border-coral focus:bg-white transition"
+          >
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 pb-0.5" aria-label="よく使う項目">
+            <button type="button" data-title-chip="カフェ" class="title-chip shrink-0 min-h-[34px] px-3 rounded-full bg-[#FAF6F0] border border-warmBorder text-xs font-medium text-ink hover:bg-[#F3EADF] active:scale-95 transition">カフェ</button>
+            <button type="button" data-title-chip="スーパー" class="title-chip shrink-0 min-h-[34px] px-3 rounded-full bg-[#FAF6F0] border border-warmBorder text-xs font-medium text-ink hover:bg-[#F3EADF] active:scale-95 transition">スーパー</button>
+            <button type="button" data-title-chip="ごはん" class="title-chip shrink-0 min-h-[34px] px-3 rounded-full bg-[#FAF6F0] border border-warmBorder text-xs font-medium text-ink hover:bg-[#F3EADF] active:scale-95 transition">ごはん</button>
+            <button type="button" data-title-chip="交通費" class="title-chip shrink-0 min-h-[34px] px-3 rounded-full bg-[#FAF6F0] border border-warmBorder text-xs font-medium text-ink hover:bg-[#F3EADF] active:scale-95 transition">交通費</button>
+            <button type="button" data-title-chip="旅行代" class="title-chip shrink-0 min-h-[34px] px-3 rounded-full bg-[#FAF6F0] border border-warmBorder text-xs font-medium text-ink hover:bg-[#F3EADF] active:scale-95 transition">旅行代</button>
+            <button type="button" data-title-chip="日用品" class="title-chip shrink-0 min-h-[34px] px-3 rounded-full bg-[#FAF6F0] border border-warmBorder text-xs font-medium text-ink hover:bg-[#F3EADF] active:scale-95 transition">日用品</button>
+          </div>
+        </div>
+
+        <!-- Payer Segmented Toggle -->
+        <div>
+          <span class="block text-xs font-semibold text-mutedInk mb-1.5">支払った人</span>
+          <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-[#FAF6F0] border border-warmBorder">
+            <button
+              id="payerBtnA"
+              type="button"
+              data-payer="A"
+              class="min-h-[44px] px-3 rounded-xl text-sm font-bold transition flex items-center justify-center gap-1.5"
+            >
+              <span class="w-2.5 h-2.5 rounded-full bg-coral shrink-0" aria-hidden="true"></span>
+              <span id="payerLabelA" class="truncate">自分</span>
+            </button>
+            <button
+              id="payerBtnB"
+              type="button"
+              data-payer="B"
+              class="min-h-[44px] px-3 rounded-xl text-sm font-bold transition flex items-center justify-center gap-1.5"
+            >
+              <span class="w-2.5 h-2.5 rounded-full bg-sage shrink-0" aria-hidden="true"></span>
+              <span id="payerLabelB" class="truncate">パートナー</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Split Ratio Section -->
+        <div class="rounded-2xl bg-[#FAF6F0] border border-warmBorder p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-mutedInk">負担割合（支払った人 : 相手）</span>
+            <button
+              id="swapRatioBtn"
+              type="button"
+              class="min-h-[32px] px-2.5 rounded-full bg-white border border-warmBorder text-[11px] font-semibold text-ink hover:bg-[#F7F1E8] active:scale-95 transition"
+            >
+              ⇄ 入れ替え
+            </button>
+          </div>
+
+          <!-- 4 Preset Buttons -->
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              data-preset="50"
+              class="preset-btn min-h-[44px] px-3 rounded-xl border text-xs font-bold tabular-nums transition"
+            >
+              50:50
+            </button>
+            <button
+              type="button"
+              data-preset="60"
+              class="preset-btn min-h-[44px] px-3 rounded-xl border text-xs font-bold tabular-nums transition"
+            >
+              60:40
+            </button>
+            <button
+              type="button"
+              data-preset="70"
+              class="preset-btn min-h-[44px] px-3 rounded-xl border text-xs font-bold tabular-nums transition"
+            >
+              70:30
+            </button>
+            <button
+              type="button"
+              data-preset="100"
+              class="preset-btn min-h-[44px] px-3 rounded-xl border text-xs font-bold tabular-nums transition"
+            >
+              100:0（おごり）
+            </button>
+          </div>
+
+          <!-- Free Input & Slider -->
+          <div class="space-y-2.5 pt-1">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="shareInputA" id="shareLabelA" class="block text-[11px] font-semibold text-coral-deep truncate mb-1">自分の負担 (%)</label>
+                <div class="relative">
+                  <input
+                    id="shareInputA"
+                    type="number"
+                    inputmode="numeric"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value="50"
+                    class="w-full min-h-[44px] pl-3 pr-7 rounded-xl bg-white border border-warmBorder text-ink font-bold tabular-nums focus:outline-none focus:border-coral"
+                  >
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-mutedInk pointer-events-none">%</span>
+                </div>
+              </div>
+              <div>
+                <label for="shareInputB" id="shareLabelB" class="block text-[11px] font-semibold text-sage-deep truncate mb-1">パートナーの負担 (%)</label>
+                <div class="relative">
+                  <input
+                    id="shareInputB"
+                    type="number"
+                    inputmode="numeric"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value="50"
+                    class="w-full min-h-[44px] pl-3 pr-7 rounded-xl bg-white border border-warmBorder text-ink font-bold tabular-nums focus:outline-none focus:border-sage"
+                  >
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-mutedInk pointer-events-none">%</span>
+                </div>
+              </div>
+            </div>
+
+            <input
+              id="ratioSlider"
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value="50"
+              class="ratio-slider"
+              aria-label="負担割合スライダー"
+            >
+          </div>
+
+          <!-- Live Breakdown Preview -->
+          <div id="liveBreakdownPreview" class="rounded-xl bg-white border border-warmBorder/90 px-3 py-2.5 text-xs leading-relaxed">
+            <p class="text-mutedInk">金額を入力すると負担額がプレビュー表示されます</p>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button
+          id="submitExpenseBtn"
+          type="submit"
+          class="w-full min-h-[50px] rounded-2xl bg-coral hover:bg-coral-deep text-white font-bold text-sm shadow-sm active:scale-[0.99] transition flex items-center justify-center gap-2"
+        >
+          <span>支払いを登録する</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- 3. History List & Filters -->
+    <section id="historySection" class="space-y-3 pt-1" aria-labelledby="historyHeading">
+      <div class="flex items-baseline justify-between gap-2 px-1">
+        <h2 id="historyHeading" class="text-base font-extrabold text-ink">支払い履歴</h2>
+        <p id="historySummaryMeta" class="text-xs font-semibold text-mutedInk tabular-nums">0件</p>
+      </div>
+
+      <!-- Compact Filter Card -->
+      <div class="card-warm rounded-3xl p-3.5 space-y-2.5">
+        <!-- Payer Filter Chips -->
+        <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="支払った人で絞り込み">
+          <button type="button" data-filter-payer="all" class="filter-payer-btn min-h-[40px] px-2 rounded-xl text-xs font-bold transition truncate">すべて</button>
+          <button type="button" data-filter-payer="A" id="filterPayerBtnA" class="filter-payer-btn min-h-[40px] px-2 rounded-xl text-xs font-bold transition truncate">自分</button>
+          <button type="button" data-filter-payer="B" id="filterPayerBtnB" class="filter-payer-btn min-h-[40px] px-2 rounded-xl text-xs font-bold transition truncate">パートナー</button>
+        </div>
+
+        <!-- Month Select & Keyword Search -->
+        <div class="grid grid-cols-12 gap-2">
+          <div class="col-span-5">
+            <label for="filterMonth" class="sr-only">月で絞り込み</label>
+            <select
+              id="filterMonth"
+              class="w-full min-h-[44px] px-2.5 rounded-xl bg-[#FAF6F0] border border-warmBorder text-xs font-semibold text-ink focus:outline-none focus:border-coral"
+            >
+              <option value="all">すべての月</option>
+            </select>
+          </div>
+          <div class="col-span-7 relative">
+            <label for="filterSearch" class="sr-only">項目名で検索</label>
+            <input
+              id="filterSearch"
+              type="text"
+              placeholder="項目名で検索..."
+              class="w-full min-h-[44px] pl-3 pr-9 rounded-xl bg-[#FAF6F0] border border-warmBorder text-xs font-medium text-ink focus:outline-none focus:border-coral focus:bg-white transition"
+            >
+            <button
+              id="clearSearchBtn"
+              type="button"
+              class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full text-mutedInk hover:bg-[#EFE6DB] flex items-center justify-center"
+              aria-label="検索をクリア"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- History List Container -->
+      <div id="historyList" class="space-y-2.5" aria-live="polite"></div>
+    </section>
+
+  </main>
+
+  <!-- Floating Quick-Add Button (appears when scrolled past form) -->
+  <button
+    id="floatingAddBtn"
+    type="button"
+    class="hidden fixed right-4 z-20 fab-safe min-h-[50px] px-4 rounded-full bg-coral hover:bg-coral-deep text-white font-bold text-xs shadow-lg active:scale-95 transition flex items-center gap-1.5"
+    aria-label="支払い登録フォームへ移動"
+  >
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="12" y1="5" x2="12" y2="19"/>
+      <line x1="5" y1="12" x2="19" y2="12"/>
+    </svg>
+    <span>登録へ</span>
+  </button>
+
+  <!-- Member Settings Modal -->
+  <div
+    id="membersModal"
+    class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-[2px] modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="membersModalTitle"
+  >
+    <div class="modal-sheet w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl border border-warmBorder p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="membersModalTitle" class="text-base font-extrabold text-ink">メンバー設定</h3>
+        <button
+          id="closeMembersBtn"
+          type="button"
+          class="min-w-[40px] min-h-[40px] rounded-full text-mutedInk hover:bg-[#FAF6F0] flex items-center justify-center"
+          aria-label="閉じる"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="membersForm" class="space-y-4">
+        <div>
+          <label for="memberNameA" class="flex items-center gap-1.5 text-xs font-bold text-coral-deep mb-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-coral" aria-hidden="true"></span>
+            <span>メンバー1の名前</span>
+          </label>
+          <input
+            id="memberNameA"
+            type="text"
+            maxlength="20"
+            required
+            placeholder="自分"
+            class="w-full min-h-[46px] px-3.5 rounded-2xl bg-[#FAF6F0] border border-warmBorder text-ink font-medium focus:outline-none focus:border-coral focus:bg-white"
+          >
+        </div>
+
+        <div>
+          <label for="memberNameB" class="flex items-center gap-1.5 text-xs font-bold text-sage-deep mb-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-sage" aria-hidden="true"></span>
+            <span>メンバー2の名前</span>
+          </label>
+          <input
+            id="memberNameB"
+            type="text"
+            maxlength="20"
+            required
+            placeholder="パートナー"
+            class="w-full min-h-[46px] px-3.5 rounded-2xl bg-[#FAF6F0] border border-warmBorder text-ink font-medium focus:outline-none focus:border-sage focus:bg-white"
+          >
+        </div>
+
+        <p class="text-[11px] text-mutedInk leading-relaxed">
+          名前を変更すると、精算サマリーやこれまでの履歴表示にもすぐに反映されます。
+        </p>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button
+            id="cancelMembersBtn"
+            type="button"
+            class="min-h-[46px] rounded-2xl bg-[#FAF6F0] border border-warmBorder text-sm font-bold text-mutedInk hover:bg-[#EFE6DB] transition"
+          >
+            キャンセル
+          </button>
+          <button
+            type="submit"
+            class="min-h-[46px] rounded-2xl bg-ink text-white text-sm font-bold hover:bg-[#3F3734] transition"
+          >
+            保存する
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Share & Data Sync Modal -->
+  <div
+    id="shareModal"
+    class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-[2px] modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="shareModalTitle"
+  >
+    <div class="modal-sheet w-full max-w-md max-h-[90dvh] overflow-y-auto bg-white rounded-t-3xl sm:rounded-3xl border border-warmBorder p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="shareModalTitle" class="text-base font-extrabold text-ink">データ共有・同期</h3>
+        <button
+          id="closeShareBtn"
+          type="button"
+          class="min-w-[40px] min-h-[40px] rounded-full text-mutedInk hover:bg-[#FAF6F0] flex items-center justify-center"
+          aria-label="閉じる"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#FAF6F0] border border-warmBorder">
+        <button
+          id="shareTabExport"
+          type="button"
+          class="min-h-[42px] rounded-xl text-xs font-bold transition"
+        >
+          共有・書き出し
+        </button>
+        <button
+          id="shareTabImport"
+          type="button"
+          class="min-h-[42px] rounded-xl text-xs font-bold transition"
+        >
+          読み込み・管理
+        </button>
+      </div>
+
+      <!-- Export Panel -->
+      <div id="shareExportPanel" class="space-y-3">
+        <p class="text-xs text-mutedInk leading-relaxed">
+          LINEなどで相手に送る形式を選んでコピーできます。共有URLやJSONを送ると、相手の端末にそのまま読み込めます。
+        </p>
+
+        <div class="space-y-2">
+          <button
+            id="copyLineSummaryBtn"
+            type="button"
+            class="w-full min-h-[46px] px-4 rounded-2xl bg-sage text-white text-xs font-bold hover:bg-sage-deep active:scale-[0.99] transition flex items-center justify-center gap-2"
+          >
+            <span>LINE用サマリー（文章＋データ）をコピー</span>
+          </button>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              id="copyShareUrlBtn"
+              type="button"
+              class="min-h-[44px] px-3 rounded-2xl bg-[#FAF6F0] border border-warmBorder text-xs font-bold text-ink hover:bg-[#EFE6DB] active:scale-[0.99] transition"
+            >
+              共有URLをコピー
+            </button>
+            <button
+              id="copyJsonBtn"
+              type="button"
+              class="min-h-[44px] px-3 rounded-2xl bg-[#FAF6F0] border border-warmBorder text-xs font-bold text-ink hover:bg-[#EFE6DB] active:scale-[0.99] transition"
+            >
+              同期データ(JSON)をコピー
+            </button>
+          </div>
+        </div>
+
+        <p id="fileProtocolNotice" class="hidden text-[11px] text-[#9A5B13] bg-[#FEF4E4] border border-[#F5D6A7] rounded-xl px-3 py-2 leading-relaxed">
+          現在ローカルファイル（file://）として開いています。URLを送る場合は、Web公開URLまたは「LINE用サマリー」「JSON」のコピーをご利用ください。
+        </p>
+
+        <div>
+          <label for="exportPreviewTextarea" class="block text-[11px] font-semibold text-mutedInk mb-1">プレビュー</label>
+          <textarea
+            id="exportPreviewTextarea"
+            readonly
+            rows="6"
+            class="w-full p-3 rounded-2xl bg-[#FAF6F0] border border-warmBorder text-xs text-ink font-mono leading-relaxed focus:outline-none"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Import Panel -->
+      <div id="shareImportPanel" class="hidden space-y-3">
+        <p class="text-xs text-mutedInk leading-relaxed">
+          相手から届いた「共有URL」「LINE用サマリー（データ付き）」「JSON」のいずれかを貼り付けて読み込めます。
+        </p>
+
+        <div>
+          <label for="importTextarea" class="block text-[11px] font-semibold text-mutedInk mb-1">貼り付け欄</label>
+          <textarea
+            id="importTextarea"
+            rows="5"
+            placeholder="ここに共有URLやJSONテキストを貼り付けてください..."
+            class="w-full p-3 rounded-2xl bg-[#FAF6F0] border border-warmBorder text-xs text-ink leading-relaxed focus:outline-none focus:border-coral focus:bg-white"
+          ></textarea>
+          <p id="importErrorMsg" class="hidden text-xs font-semibold text-red-600 mt-1.5"></p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            id="importMergeBtn"
+            type="button"
+            class="min-h-[46px] px-3 rounded-2xl bg-sage-soft border border-sage/30 text-xs font-bold text-sage-deep hover:bg-[#DFF0EA] active:scale-[0.99] transition"
+          >
+            マージして読み込む
+          </button>
+          <button
+            id="importOverwriteBtn"
+            type="button"
+            class="min-h-[46px] px-3 rounded-2xl bg-coral text-white text-xs font-bold hover:bg-coral-deep active:scale-[0.99] transition"
+          >
+            上書きして読み込む
+          </button>
+        </div>
+
+        <div class="pt-3 border-t border-warmBorder">
+          <button
+            id="resetAllDataBtn"
+            type="button"
+            class="w-full min-h-[44px] rounded-2xl border border-red-200 bg-red-50 text-xs font-bold text-red-700 hover:bg-red-100 transition"
+          >
+            すべてのデータをリセット
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal -->
+  <div
+    id="confirmModal"
+    class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45 backdrop-blur-[2px] modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="confirmTitle"
+  >
+    <div class="modal-sheet w-full max-w-sm bg-white rounded-t-3xl sm:rounded-3xl border border-warmBorder p-5 shadow-2xl space-y-4">
+      <div class="space-y-1.5">
+        <h3 id="confirmTitle" class="text-base font-extrabold text-ink">確認</h3>
+        <p id="confirmMessage" class="text-xs text-mutedInk leading-relaxed"></p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button
+          id="confirmCancelBtn"
+          type="button"
+          class="min-h-[46px] rounded-2xl bg-[#FAF6F0] border border-warmBorder text-sm font-bold text-mutedInk hover:bg-[#EFE6DB] transition"
+        >
+          キャンセル
+        </button>
+        <button
+          id="confirmOkBtn"
+          type="button"
+          class="min-h-[46px] rounded-2xl bg-coral text-white text-sm font-bold hover:bg-coral-deep transition"
+        >
+          実行する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div
+    id="toastContainer"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-sm flex flex-col items-center gap-2 pointer-events-none"
+    aria-live="polite"
+  ></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
